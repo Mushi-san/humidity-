@@ -451,7 +451,7 @@
 
           <div class="control-block">
             <div class="control-label">
-              <label for="humidity">相対湿度</label>
+              <label for="humidity">湿度</label>
               <output class="control-value" id="humidity-value" for="humidity">60<small>%</small></output>
             </div>
             <input id="humidity" type="range" min="0" max="100" step="1" value="60">
@@ -485,7 +485,7 @@
               <div class="stat-number"><span id="saturation-amount">17.3</span><small>g/m³</small></div>
             </div>
             <div class="stat">
-              <div class="stat-label">相対湿度</div>
+              <div class="stat-label">湿度</div>
               <div class="stat-number"><span id="humidity-result">60</span><small>%</small></div>
             </div>
             <div class="stat">
@@ -521,7 +521,7 @@
         <div class="lesson-icon" aria-hidden="true">💡</div>
         <div>
           <h2 id="lesson-title">湿度は「割合」</h2>
-          <p id="lesson-copy">相対湿度は、実際の水蒸気量が飽和水蒸気量の何％かを表します。<strong>温度が上がるほど、空気が含める水蒸気の量も増えます。</strong></p>
+          <p id="lesson-copy">湿度は、実際の水蒸気量が飽和水蒸気量の何％かを表します。<strong>温度が上がるほど、空気が含める水蒸気の量も増えます。</strong></p>
         </div>
       </aside>
       </section>
@@ -530,7 +530,7 @@
         <section class="intro basics-intro" aria-labelledby="basics-title">
           <p class="eyebrow">QUICK REVIEW</p>
           <h1 id="basics-title">湿度のきほんを<br>おさらいしよう。</h1>
-          <p class="intro-copy">飽和水蒸気量・相対湿度・露点のつながりを確認して、最後にミニクイズに挑戦してみましょう。</p>
+          <p class="intro-copy">飽和水蒸気量・湿度・露点のつながりを確認して、最後にミニクイズに挑戦してみましょう。</p>
         </section>
 
         <section class="knowledge-grid" aria-label="湿度の基本用語">
@@ -542,21 +542,21 @@
           </article>
           <article class="card knowledge-card">
             <span class="knowledge-number">02 · RELATIVE HUMIDITY</span>
-            <h2>相対湿度</h2>
+            <h2>湿度</h2>
             <p>実際に含まれている水蒸気量が、その温度の飽和水蒸気量に対してどれくらいかを表す割合です。</p>
-            <div class="formula">相対湿度（％）＝ 実際の水蒸気量 ÷ 飽和水蒸気量 × 100</div>
+            <div class="formula">湿度（％）＝ 実際の水蒸気量 ÷ 飽和水蒸気量 × 100</div>
           </article>
           <article class="card knowledge-card">
             <span class="knowledge-number">03 · DEW POINT</span>
             <h2>露点</h2>
-            <p>空気を水蒸気を加えずに冷やしたとき、相対湿度が100％になり、水滴ができ始める温度です。</p>
+            <p>空気を水蒸気を加えずに冷やしたとき、湿度が100％になり、水滴ができ始める温度です。</p>
             <div class="formula">露点まで冷やす → 飽和<br>さらに冷やす → 水滴ができる</div>
           </article>
         </section>
 
         <section class="card example-card" aria-labelledby="example-title">
           <h2 id="example-title">温度を変えると湿度はどうなる？</h2>
-          <p>水蒸気の量が同じまま気温が上がると、飽和水蒸気量が増えるため、相対湿度は下がります。反対に冷やすと相対湿度は上がり、露点を下回ると余分な水蒸気が水滴になります。</p>
+          <p>水蒸気の量が同じまま気温が上がると、飽和水蒸気量が増えるため、湿度は下がります。反対に冷やすと湿度は上がり、露点を下回ると余分な水蒸気が水滴になります。</p>
         </section>
 
         <section class="card quiz" aria-labelledby="quiz-title">
@@ -574,8 +574,8 @@
             </div>
             <p class="quiz-feedback" aria-live="polite"></p>
           </div>
-          <div class="quiz-question" data-answer="c" data-explanation="相対湿度は「実際の水蒸気量 ÷ 飽和水蒸気量 × 100」で求めます。">
-            <h3>2. 相対湿度を求める式はどれ？</h3>
+          <div class="quiz-question" data-answer="c" data-explanation="湿度は「実際の水蒸気量 ÷ 飽和水蒸気量 × 100」で求めます。">
+            <h3>2. 湿度を求める式はどれ？</h3>
             <div class="quiz-choices">
               <button type="button" class="quiz-choice" data-choice="a">飽和水蒸気量 ÷ 実際の水蒸気量 × 100</button>
               <button type="button" class="quiz-choice" data-choice="b">実際の水蒸気量 ＋ 飽和水蒸気量</button>
@@ -588,7 +588,7 @@
             <div class="quiz-choices">
               <button type="button" class="quiz-choice" data-choice="a">余分な水蒸気が水滴になる</button>
               <button type="button" class="quiz-choice" data-choice="b">飽和水蒸気量が増える</button>
-              <button type="button" class="quiz-choice" data-choice="c">相対湿度が必ず0％になる</button>
+              <button type="button" class="quiz-choice" data-choice="c">湿度が必ず0％になる</button>
             </div>
             <p class="quiz-feedback" aria-live="polite"></p>
           </div>
@@ -844,13 +844,13 @@
 
       if (relativeHumidity === 0) {
         lessonTitle.textContent = "水蒸気がない空気";
-        lessonCopy.innerHTML = "実際の水蒸気量が0なので、相対湿度も0％です。露点は水蒸気がないため定まりません。";
+        lessonCopy.innerHTML = "実際の水蒸気量が0なので、湿度も0％です。露点は水蒸気がないため定まりません。";
       } else if (isSaturated) {
         lessonTitle.textContent = "空気は水蒸気でいっぱい";
-        lessonCopy.innerHTML = "相対湿度100％は、実際の水蒸気量と飽和水蒸気量が同じ状態。<strong>さらに冷やすと、余分な水蒸気が水滴になります。</strong>";
+        lessonCopy.innerHTML = "湿度100％は、実際の水蒸気量と飽和水蒸気量が同じ状態。<strong>さらに冷やすと、余分な水蒸気が水滴になります。</strong>";
       } else {
         lessonTitle.textContent = "湿度は「割合」";
-        lessonCopy.innerHTML = `相対湿度は、実際の水蒸気量が飽和水蒸気量の何％かを表します。<strong>温度が上がるほど、空気が含める水蒸気の量も増えます。</strong>`;
+        lessonCopy.innerHTML = `湿度は、実際の水蒸気量が飽和水蒸気量の何％かを表します。<strong>温度が上がるほど、空気が含める水蒸気の量も増えます。</strong>`;
       }
 
       if (relativeHumidity === 0) {
@@ -871,7 +871,7 @@
 
       document.querySelector("#chart").setAttribute(
         "aria-label",
-        `冷却後の空気のグラフ。初期状態は${tempC}°C、相対湿度${relativeHumidity}%、水蒸気量${vaporAmount.toFixed(1)} g/m³。${cooledTemp}°Cまで冷やすと水蒸気は${cooledVapor.toFixed(1)} g/m³残り、${condensed.toFixed(1)} g/m³が水滴になります。`
+        `冷却後の空気のグラフ。初期状態は${tempC}°C、湿度${relativeHumidity}%、水蒸気量${vaporAmount.toFixed(1)} g/m³。${cooledTemp}°Cまで冷やすと水蒸気は${cooledVapor.toFixed(1)} g/m³残り、${condensed.toFixed(1)} g/m³が水滴になります。`
       );
       drawConditionChart(tempC, vaporAmount, capacity);
       drawChart(tempC, vaporAmount, cooledTemp, cooledVapor, capacity);
