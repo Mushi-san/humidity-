@@ -467,8 +467,8 @@
               <label for="temperature">気温</label>
               <output class="control-value" id="temperature-value" for="temperature">20<small>°C</small></output>
             </div>
-            <input id="temperature" type="range" min="0" max="40" step="1" value="20">
-            <div class="range-ends" aria-hidden="true"><span>0°C</span><span>40°C</span></div>
+            <input id="temperature" type="range" min="0" max="35" step="1" value="20">
+            <div class="range-ends" aria-hidden="true"><span>0°C</span><span>35°C</span></div>
           </div>
 
           <div class="control-block">
@@ -695,6 +695,8 @@
     const temperatureInput = document.querySelector("#temperature");
     const humidityInput = document.querySelector("#humidity");
     const coolingInput = document.querySelector("#cooling");
+    const maxTemperature = 35;
+    const maxVaporAmount = 40;
 
     function saturationAmount(tempC) {
       const vaporPressure = 6.112 * Math.exp((17.67 * tempC) / (243.5 + tempC));
@@ -718,13 +720,13 @@
 
     function drawSaturationCurve(chart, coordinates, interval) {
       const { left, right, top, bottom, x, y } = coordinates;
-      for (let amount = 0; amount <= 50; amount += 10) {
+      for (let amount = 0; amount <= maxVaporAmount; amount += 10) {
         chart.append(
           svgElement("line", { x1: left, y1: y(amount), x2: right, y2: y(amount), class: "grid" }),
           svgElement("text", { x: left - 9, y: y(amount) + 3, "text-anchor": "end" }, String(amount))
         );
       }
-      for (let temp = 0; temp <= 40; temp += 10) {
+      for (let temp = 0; temp <= maxTemperature; temp += 5) {
         chart.append(
           svgElement("line", { x1: x(temp), y1: top, x2: x(temp), y2: bottom, class: "grid" }),
           svgElement("text", { x: x(temp), y: bottom + interval, "text-anchor": "middle" }, `${temp}°`)
@@ -735,7 +737,7 @@
         svgElement("line", { x1: left, y1: bottom, x2: right, y2: bottom, class: "axis" })
       );
       const curve = [];
-      for (let temp = 0; temp <= 40; temp += 1) {
+      for (let temp = 0; temp <= maxTemperature; temp += 1) {
         curve.push(`${temp === 0 ? "M" : "L"}${x(temp)},${y(saturationAmount(temp))}`);
       }
       chart.append(svgElement("path", { d: curve.join(" "), class: "saturation" }));
@@ -748,9 +750,8 @@
       const right = 350;
       const top = 20;
       const bottom = 202;
-      const maxAmount = 55;
-      const x = (value) => left + (value / 40) * (right - left);
-      const y = (value) => bottom - (value / maxAmount) * (bottom - top);
+      const x = (value) => left + (value / maxTemperature) * (right - left);
+      const y = (value) => bottom - (value / maxVaporAmount) * (bottom - top);
       drawSaturationCurve(chart, { left, right, top, bottom, x, y }, 12);
       chart.append(
         svgElement("text", { x: left, y: 13 }, "水蒸気量 g/m³"),
@@ -778,9 +779,9 @@
         column,
         svgElement("circle", { cx: x(tempC), cy: y(vaporAmount), r: 5, class: "fixed-dot" }),
         svgElement("text", {
-          x: x(tempC) + (tempC > 32 ? -8 : 8),
+          x: x(tempC) + (tempC > maxTemperature * 0.8 ? -8 : 8),
           y: y(capacity) - 6,
-          "text-anchor": tempC > 32 ? "end" : "start",
+          "text-anchor": tempC > maxTemperature * 0.8 ? "end" : "start",
           class: "fixed-label"
         }, `${tempC}°C · ${vaporAmount.toFixed(1)} g/m³`)
       );
@@ -797,9 +798,8 @@
       const right = 814;
       const top = 35;
       const bottom = 360;
-      const maxAmount = 55;
-      const x = (value) => left + (value / 40) * (right - left);
-      const y = (value) => bottom - (value / maxAmount) * (bottom - top);
+      const x = (value) => left + (value / maxTemperature) * (right - left);
+      const y = (value) => bottom - (value / maxVaporAmount) * (bottom - top);
       drawSaturationCurve(chart, { left, right, top, bottom, x, y }, 16);
       chart.append(
         svgElement("text", { x: left, y: 18 }, "水蒸気量 g/m³"),
@@ -855,23 +855,23 @@
           cx: x(cooledTemp), cy: cooledVaporY, r: 7, class: "target-dot"
         }),
         svgElement("text", {
-          x: x(cooledTemp) + (cooledTemp > 34 ? -8 : 8),
+          x: x(cooledTemp) + (cooledTemp > maxTemperature * 0.85 ? -8 : 8),
           y: capacityY - 12,
-          "text-anchor": cooledTemp > 34 ? "end" : "start",
+          "text-anchor": cooledTemp > maxTemperature * 0.85 ? "end" : "start",
           class: "cooled-bar-label"
         }, `冷却後 ${cooledTemp}°C`),
         svgElement("text", {
-          x: x(cooledTemp) + (cooledTemp > 34 ? -8 : 8),
+          x: x(cooledTemp) + (cooledTemp > maxTemperature * 0.85 ? -8 : 8),
           y: cooledVaporY + (cooledVapor < 4 ? -10 : 18),
-          "text-anchor": cooledTemp > 34 ? "end" : "start",
+          "text-anchor": cooledTemp > maxTemperature * 0.85 ? "end" : "start",
           class: "vapor-label"
         }, `水蒸気 ${cooledVapor.toFixed(1)} g/m³`)
       );
       if (condensed > 0.05) {
         chart.append(svgElement("text", {
-          x: x(cooledTemp) + (cooledTemp > 34 ? -12 : 12),
+          x: x(cooledTemp) + (cooledTemp > maxTemperature * 0.85 ? -12 : 12),
           y: (vaporY + cooledVaporY) / 2 + 4,
-          "text-anchor": cooledTemp > 34 ? "end" : "start",
+          "text-anchor": cooledTemp > maxTemperature * 0.85 ? "end" : "start",
           class: "condensed-label"
         }, `水滴 ${condensed.toFixed(1)} g/m³`));
       }
@@ -893,7 +893,7 @@
       if (!clampToPlot && (chartX < left || chartX > right || chartY < top || chartY > bottom)) return false;
 
       const tempC = Number(temperatureInput.value);
-      const targetTemp = Math.round((Math.max(left, Math.min(right, chartX)) - left) / (right - left) * 40);
+      const targetTemp = Math.round((Math.max(left, Math.min(right, chartX)) - left) / (right - left) * maxTemperature);
       coolingInput.value = String(Math.max(0, Math.min(tempC, tempC - targetTemp)));
       update();
       return true;
