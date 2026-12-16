@@ -95,9 +95,8 @@
 
     .workspace {
       display: grid;
-      grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
-      gap: 18px;
-      align-items: stretch;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
     }
     .card {
       border: 1px solid rgb(225 234 230 / 90%);
@@ -105,13 +104,20 @@
       background: var(--card);
       box-shadow: var(--shadow);
     }
-    .controls { padding: 24px; }
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 30px;
+      padding: 24px;
+      order: 2;
+    }
     .card-heading {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
       margin-bottom: 20px;
+      grid-column: 1 / -1;
     }
     h2 { margin: 0; font-size: 17px; letter-spacing: -.02em; }
     .subheading { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
@@ -155,6 +161,7 @@
       margin-top: 20px;
       padding-top: 17px;
       border-top: 1px solid var(--line);
+      grid-column: 1 / -1;
     }
     .preset-label {
       width: 100%;
@@ -173,7 +180,7 @@
     }
     .preset:hover { border-color: #9dc9bc; background: #f2f8f5; }
 
-    .result-card { padding: 24px; overflow: hidden; }
+    .result-card { display: grid; padding: 28px; overflow: hidden; order: 1; }
     .result-top {
       display: flex;
       align-items: flex-start;
@@ -192,9 +199,10 @@
     .status-pill.saturated { color: #a45b25; background: #fff0e3; }
     .stats {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 10px;
-      margin-top: 18px;
+      margin-top: 20px;
+      order: 2;
     }
     .stat {
       min-height: 91px;
@@ -206,21 +214,27 @@
     .stat-label { color: var(--muted); font-size: 10px; }
     .stat-number { margin-top: 8px; font-size: 22px; font-weight: 800; letter-spacing: -.04em; }
     .stat-number small { margin-left: 4px; color: var(--muted); font-size: 10px; font-weight: 600; letter-spacing: 0; }
-    .chart-wrap { margin-top: 16px; }
-    .chart-title { margin: 0 0 5px; font-size: 11px; font-weight: 750; }
+    .chart-wrap { margin-top: 17px; order: 1; }
+    .chart-title { margin: 0 0 5px; font-size: 14px; font-weight: 750; }
+    .chart-help { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
     .chart {
       display: block;
       width: 100%;
       height: auto;
       overflow: visible;
+      cursor: crosshair;
+      touch-action: none;
+      user-select: none;
     }
-    .chart text { fill: #819194; font-family: inherit; font-size: 9px; }
-    .chart .grid { stroke: #e9efec; stroke-width: 1; }
-    .chart .axis { stroke: #b8c7c2; stroke-width: 1; }
-    .chart .saturation { fill: none; stroke: var(--teal); stroke-width: 3; stroke-linecap: round; }
-    .chart .vapor { stroke: var(--blue); stroke-width: 2; stroke-dasharray: 5 4; }
-    .chart .current-dot { fill: var(--blue); stroke: white; stroke-width: 2; }
-    .chart .target-dot { fill: var(--orange); stroke: white; stroke-width: 2; }
+    .chart text { fill: #718487; font-family: inherit; font-size: 13px; }
+    .chart .grid { stroke: #e9efec; stroke-width: 1.2; }
+    .chart .axis { stroke: #b8c7c2; stroke-width: 1.5; }
+    .chart .saturation { fill: none; stroke: var(--teal); stroke-width: 4; stroke-linecap: round; }
+    .chart .vapor { stroke: var(--blue); stroke-width: 3; stroke-dasharray: 8 6; }
+    .chart .cooling-path { stroke: var(--orange); stroke-width: 2.5; stroke-dasharray: 4 5; }
+    .chart .current-dot { fill: var(--blue); stroke: white; stroke-width: 3; }
+    .chart .target-dot { fill: var(--orange); stroke: white; stroke-width: 3; }
+    .chart .marker-label { fill: var(--ink); font-size: 13px; font-weight: 700; }
     .legend {
       display: flex;
       flex-wrap: wrap;
@@ -243,6 +257,7 @@
       padding: 13px 14px 11px;
       border-radius: 13px;
       background: #f5f8f6;
+      order: 3;
     }
     .cooling-label { font-size: 11px; font-weight: 750; }
     .cooling-value { color: #b96c35; font-size: 12px; font-weight: 800; }
@@ -278,10 +293,12 @@
       .page { width: min(620px, calc(100% - 28px)); }
       header { padding-top: 19px; }
       .intro { padding: 23px 0 21px; }
-      .workspace { grid-template-columns: 1fr; gap: 13px; }
+      .workspace { gap: 13px; }
       .controls, .result-card { padding: 20px; }
-      .result-card { order: 2; }
-      .controls { order: 1; }
+      .controls { grid-template-columns: 1fr; }
+      .control-block { grid-column: 1 / -1; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .chart-help { line-height: 1.6; }
       .lesson { margin-top: 14px; }
     }
 
@@ -376,7 +393,8 @@
 
           <div class="chart-wrap">
             <p class="chart-title">温度が変わると、空気の「入れもの」はどうなる？</p>
-            <svg class="chart" id="chart" viewBox="0 0 620 260" role="img" aria-label="温度ごとの飽和水蒸気量と現在の水蒸気量を示すグラフ"></svg>
+            <p class="chart-help" id="chart-help">グラフをドラッグして空気を操作できます。横軸は気温、縦軸は水蒸気量です。</p>
+            <svg class="chart" id="chart" viewBox="0 0 840 430" role="img" aria-label="温度ごとの飽和水蒸気量と現在の水蒸気量を示すグラフ" aria-describedby="chart-help"></svg>
             <div class="legend" aria-hidden="true">
               <span class="legend-item"><span class="legend-line"></span>飽和水蒸気量</span>
               <span class="legend-item"><span class="legend-line vapor"></span>いまの水蒸気量</span>
@@ -436,10 +454,10 @@
       const chart = document.querySelector("#chart");
       chart.replaceChildren();
 
-      const left = 48;
-      const right = 600;
-      const top = 14;
-      const bottom = 218;
+      const left = 76;
+      const right = 814;
+      const top = 35;
+      const bottom = 360;
       const maxAmount = 55;
       const x = (value) => left + (value / 40) * (right - left);
       const y = (value) => bottom - (value / maxAmount) * (bottom - top);
@@ -461,8 +479,8 @@
       chart.append(
         svgElement("line", { x1: left, y1: top, x2: left, y2: bottom, class: "axis" }),
         svgElement("line", { x1: left, y1: bottom, x2: right, y2: bottom, class: "axis" }),
-        svgElement("text", { x: left, y: 9 }, "水蒸気量 g/m³"),
-        svgElement("text", { x: right, y: bottom + 31, "text-anchor": "end" }, "気温")
+        svgElement("text", { x: left, y: 18 }, "水蒸気量 g/m³"),
+        svgElement("text", { x: right, y: bottom + 48, "text-anchor": "end" }, "気温")
       );
 
       const curve = [];
@@ -471,10 +489,39 @@
       chart.append(svgElement("line", {
         x1: left, y1: y(vaporAmount), x2: right, y2: y(vaporAmount), class: "vapor"
       }));
+      chart.append(svgElement("line", {
+        x1: x(tempC), y1: y(vaporAmount), x2: x(cooledTemp), y2: y(cooledVapor), class: "cooling-path"
+      }));
       chart.append(
-        svgElement("circle", { cx: x(tempC), cy: y(vaporAmount), r: 5, class: "current-dot" }),
-        svgElement("circle", { cx: x(cooledTemp), cy: y(cooledVapor), r: 5, class: "target-dot" })
+        svgElement("circle", { cx: x(tempC), cy: y(vaporAmount), r: 8, class: "current-dot" }),
+        svgElement("circle", { cx: x(cooledTemp), cy: y(cooledVapor), r: 8, class: "target-dot" }),
+        svgElement("text", { x: x(tempC) + 12, y: y(vaporAmount) - 12, class: "marker-label" }, "いま"),
+        svgElement("text", { x: x(cooledTemp) + 12, y: y(cooledVapor) + 22, class: "marker-label" }, "冷却後")
       );
+      chart.append(svgElement("rect", {
+        x: left, y: top, width: right - left, height: bottom - top,
+        fill: "transparent", "pointer-events": "all", class: "chart-hit-area"
+      }));
+    }
+
+    function setAirFromChart(event) {
+      const chart = document.querySelector("#chart");
+      const bounds = chart.getBoundingClientRect();
+      const chartX = (event.clientX - bounds.left) * 840 / bounds.width;
+      const chartY = (event.clientY - bounds.top) * 430 / bounds.height;
+      const left = 76;
+      const right = 814;
+      const top = 35;
+      const bottom = 360;
+      if (chartX < left || chartX > right || chartY < top || chartY > bottom) return false;
+
+      const tempC = Math.round(((chartX - left) / (right - left)) * 40);
+      const amount = Math.max(0, Math.min(55, ((bottom - chartY) / (bottom - top)) * 55));
+      const humidity = Math.round(Math.min(100, amount / saturationAmount(tempC) * 100));
+      temperatureInput.value = String(tempC);
+      humidityInput.value = String(humidity);
+      update();
+      return true;
     }
 
     function update() {
@@ -547,6 +594,21 @@
     temperatureInput.addEventListener("input", update);
     humidityInput.addEventListener("input", update);
     coolingInput.addEventListener("input", update);
+    const chart = document.querySelector("#chart");
+    let draggingChart = false;
+    chart.addEventListener("pointerdown", (event) => {
+      if (!setAirFromChart(event)) return;
+      draggingChart = true;
+      chart.setPointerCapture(event.pointerId);
+    });
+    chart.addEventListener("pointermove", (event) => {
+      if (draggingChart) setAirFromChart(event);
+    });
+    chart.addEventListener("pointerup", (event) => {
+      draggingChart = false;
+      if (chart.hasPointerCapture(event.pointerId)) chart.releasePointerCapture(event.pointerId);
+    });
+    chart.addEventListener("pointercancel", () => { draggingChart = false; });
     document.querySelectorAll(".preset").forEach((button) => {
       button.addEventListener("click", () => {
         temperatureInput.value = button.dataset.temp;
