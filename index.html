@@ -166,6 +166,18 @@
       color: #8a9a9c;
       font-size: 10px;
     }
+    .dew-point-preview {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 17px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #fbfdfc;
+    }
+    .dew-point-preview-label { color: var(--muted); font-size: 12px; }
+    .dew-point-preview-value { color: var(--teal-dark); font-size: 19px; font-weight: 800; }
     .preset-row {
       display: flex;
       flex-wrap: wrap;
@@ -478,6 +490,11 @@
             </div>
             <input id="humidity" type="range" min="0" max="100" step="1" value="60">
             <div class="range-ends" aria-hidden="true"><span>0%</span><span>100%</span></div>
+          </div>
+
+          <div class="dew-point-preview">
+            <span class="dew-point-preview-label">露点</span>
+            <output class="dew-point-preview-value" id="control-dew-point" aria-live="polite">12.0°C</output>
           </div>
 
           <div class="preset-row" aria-label="条件プリセット">
@@ -921,6 +938,7 @@
       document.querySelector("#saturation-amount").textContent = capacity.toFixed(1);
       document.querySelector("#humidity-result").textContent = String(relativeHumidity);
       document.querySelector("#dew-point").textContent = pointDew === null ? "—" : `${pointDew.toFixed(1)}`;
+      document.querySelector("#control-dew-point").textContent = pointDew === null ? "—" : `${pointDew.toFixed(1)}°C`;
       document.querySelector("#cooling-value").textContent = cooling === 0 ? "0°C" : `−${cooling}°C`;
 
       const status = document.querySelector("#status");
