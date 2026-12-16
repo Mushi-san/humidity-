@@ -180,6 +180,26 @@
     }
     .preset:hover { border-color: #9dc9bc; background: #f2f8f5; }
 
+    .condition-preview {
+      grid-column: 1 / -1;
+      margin: 0 0 4px;
+      padding: 14px 12px 8px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #fbfdfc;
+    }
+    .condition-preview-title { margin: 0; font-size: 11px; font-weight: 750; }
+    .condition-preview-note { margin: 3px 0 0; color: var(--muted); font-size: 9px; line-height: 1.6; }
+    .condition-chart { display: block; width: 100%; height: auto; margin-top: 5px; }
+    .condition-chart text { fill: #718487; font-family: inherit; font-size: 11px; }
+    .condition-chart .grid { stroke: #e9efec; stroke-width: 1; }
+    .condition-chart .axis { stroke: #b8c7c2; stroke-width: 1.2; }
+    .condition-chart .saturation { fill: none; stroke: var(--teal); stroke-width: 2.5; stroke-linecap: round; }
+    .condition-chart .capacity-bar { fill: #e8f2ed; }
+    .condition-chart .vapor-bar { fill: var(--blue); }
+    .condition-chart .fixed-dot { fill: var(--blue); stroke: white; stroke-width: 2; }
+    .condition-chart .fixed-label { fill: var(--teal-dark); font-size: 11px; font-weight: 700; }
+
     .result-card { display: grid; padding: 28px; overflow: hidden; order: 1; }
     .result-top {
       display: flex;
@@ -233,13 +253,18 @@
     .chart .vapor { stroke: var(--blue); stroke-width: 3; stroke-dasharray: 8 6; }
     .chart .capacity-bar { fill: #e8f2ed; stroke: #8eb6a6; stroke-width: 2; }
     .chart .vapor-bar { fill: var(--blue); }
+    .chart .condensed-bar { fill: var(--orange); }
+    .chart .saturation-marker { stroke: var(--teal-dark); stroke-width: 3; }
     .chart .cooling-path { stroke: var(--orange); stroke-width: 2.5; stroke-dasharray: 4 5; }
+    .chart .cooling-guide { stroke: #91a7a1; stroke-width: 1.5; stroke-dasharray: 5 6; }
     .chart .current-dot { fill: var(--blue); stroke: white; stroke-width: 3; }
     .chart .target-dot { fill: var(--orange); stroke: white; stroke-width: 3; }
     .chart .marker-label { fill: var(--ink); font-size: 13px; font-weight: 700; }
     .chart .bar-label { fill: var(--teal-dark); font-size: 13px; font-weight: 700; }
+    .chart .cooled-bar-label { fill: #b96c35; font-size: 13px; font-weight: 700; }
     .chart .vapor-label { fill: var(--blue); font-size: 12px; font-weight: 700; }
     .chart .bar-label-inside { fill: white; font-size: 12px; font-weight: 700; }
+    .chart .condensed-label { fill: #a45b25; font-size: 12px; font-weight: 700; }
     .legend {
       display: flex;
       flex-wrap: wrap;
@@ -253,7 +278,7 @@
     .legend-line.vapor { border-color: var(--blue); border-top-style: dashed; }
     .legend-bar { width: 10px; height: 12px; border: 1px solid #8eb6a6; border-radius: 2px 2px 0 0; background: #e8f2ed; }
     .legend-bar.vapor { border-color: var(--blue); border-radius: 0; background: var(--blue); }
-    .legend-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--orange); }
+    .legend-bar.condensed { border-color: var(--orange); border-radius: 0; background: var(--orange); }
 
     .cooling {
       display: grid;
@@ -350,6 +375,12 @@
             <span class="sparkle" aria-hidden="true">✳</span>
           </div>
 
+          <div class="condition-preview">
+            <h3 class="condition-preview-title">設定した空気（固定）</h3>
+            <p class="condition-preview-note">設定した気温と水蒸気量です。冷却操作では変わりません。</p>
+            <svg class="condition-chart" id="condition-chart" viewBox="0 0 360 250" role="img" aria-label="設定した空気の気温と水蒸気量"></svg>
+          </div>
+
           <div class="control-block">
             <div class="control-label">
               <label for="temperature">気温</label>
@@ -406,13 +437,14 @@
 
           <div class="chart-wrap">
             <p class="chart-title">温度が変わると、空気の「入れもの」はどうなる？</p>
-            <p class="chart-help" id="chart-help">グラフをドラッグして空気を操作できます。横軸は気温、縦軸は水蒸気量です。</p>
+            <p class="chart-help" id="chart-help">右側の「設定した空気」は固定表示です。左のグラフを左右にドラッグすると、冷却後の棒だけが動きます。青は残る水蒸気、橙は水滴、淡色は設定時の余裕です。</p>
             <svg class="chart" id="chart" viewBox="0 0 840 430" role="img" aria-label="温度ごとの飽和水蒸気量と現在の水蒸気量を示すグラフ" aria-describedby="chart-help"></svg>
             <div class="legend" aria-hidden="true">
               <span class="legend-item"><span class="legend-line"></span>飽和水蒸気量</span>
-              <span class="legend-item"><span class="legend-line vapor"></span>いまの水蒸気量</span>
+              <span class="legend-item"><span class="legend-line vapor"></span>設定時の水蒸気量</span>
               <span class="legend-item"><span class="legend-bar vapor"></span>含まれている水蒸気</span>
-              <span class="legend-item"><span class="legend-bar"></span>まだ含める余裕</span>
+              <span class="legend-item"><span class="legend-bar"></span>初期状態での余裕</span>
+              <span class="legend-item"><span class="legend-bar condensed"></span>水滴になった水</span>
               <span class="legend-item"><span class="legend-dot"></span>冷やしたとき</span>
             </div>
           </div>
@@ -420,7 +452,7 @@
           <div class="cooling">
             <span class="cooling-label">この空気を冷やしてみる</span>
             <output class="cooling-value" id="cooling-value" for="cooling">−5°C</output>
-            <input id="cooling" type="range" min="0" max="15" step="1" value="5" aria-label="空気を冷やす温度">
+            <input id="cooling" type="range" min="0" max="20" step="1" value="0" aria-label="空気を冷やす温度">
             <p class="cooling-note" id="cooling-note">露点に近づくと、空気中の水蒸気が水滴になります。</p>
           </div>
         </div>
@@ -465,12 +497,83 @@
       return element;
     }
 
-    function drawChart(tempC, vaporAmount, cooledTemp, cooledVapor) {
+    function drawSaturationCurve(chart, coordinates, interval) {
+      const { left, right, top, bottom, x, y } = coordinates;
+      for (let amount = 0; amount <= 50; amount += 10) {
+        chart.append(
+          svgElement("line", { x1: left, y1: y(amount), x2: right, y2: y(amount), class: "grid" }),
+          svgElement("text", { x: left - 9, y: y(amount) + 3, "text-anchor": "end" }, String(amount))
+        );
+      }
+      for (let temp = 0; temp <= 40; temp += 10) {
+        chart.append(
+          svgElement("line", { x1: x(temp), y1: top, x2: x(temp), y2: bottom, class: "grid" }),
+          svgElement("text", { x: x(temp), y: bottom + interval, "text-anchor": "middle" }, `${temp}°`)
+        );
+      }
+      chart.append(
+        svgElement("line", { x1: left, y1: top, x2: left, y2: bottom, class: "axis" }),
+        svgElement("line", { x1: left, y1: bottom, x2: right, y2: bottom, class: "axis" })
+      );
+      const curve = [];
+      for (let temp = 0; temp <= 40; temp += 1) {
+        curve.push(`${temp === 0 ? "M" : "L"}${x(temp)},${y(saturationAmount(temp))}`);
+      }
+      chart.append(svgElement("path", { d: curve.join(" "), class: "saturation" }));
+    }
+
+    function drawConditionChart(tempC, vaporAmount, capacity) {
+      const chart = document.querySelector("#condition-chart");
+      chart.replaceChildren();
+      const left = 42;
+      const right = 350;
+      const top = 20;
+      const bottom = 202;
+      const maxAmount = 55;
+      const x = (value) => left + (value / 40) * (right - left);
+      const y = (value) => bottom - (value / maxAmount) * (bottom - top);
+      drawSaturationCurve(chart, { left, right, top, bottom, x, y }, 12);
+      chart.append(
+        svgElement("text", { x: left, y: 13 }, "水蒸気量 g/m³"),
+        svgElement("text", { x: right, y: bottom + 31, "text-anchor": "end" }, "気温")
+      );
+
+      const barWidth = 12;
+      const barX = x(tempC) - barWidth / 2;
+      const column = svgElement("g", { "aria-hidden": "true" });
+      column.append(
+        svgElement("rect", {
+          x: barX, y: y(vaporAmount), width: barWidth, height: bottom - y(vaporAmount),
+          class: "vapor-bar"
+        }),
+        svgElement("rect", {
+          x: barX, y: y(capacity), width: barWidth, height: y(vaporAmount) - y(capacity),
+          class: "capacity-bar"
+        }),
+        svgElement("rect", {
+          x: barX, y: y(capacity), width: barWidth, height: bottom - y(capacity),
+          rx: 2, fill: "none", stroke: "#8eb6a6", "stroke-width": 1
+        })
+      );
+      chart.append(
+        column,
+        svgElement("circle", { cx: x(tempC), cy: y(vaporAmount), r: 5, class: "fixed-dot" }),
+        svgElement("text", {
+          x: x(tempC) + (tempC > 32 ? -8 : 8),
+          y: y(capacity) - 6,
+          "text-anchor": tempC > 32 ? "end" : "start",
+          class: "fixed-label"
+        }, `${tempC}°C · ${vaporAmount.toFixed(1)} g/m³`)
+      );
+      chart.setAttribute(
+        "aria-label",
+        `設定した空気：${tempC}°C、実際の水蒸気量${vaporAmount.toFixed(1)} g/m³、飽和水蒸気量${capacity.toFixed(1)} g/m³。`
+      );
+    }
+
+    function drawChart(tempC, vaporAmount, cooledTemp, cooledVapor, capacity) {
       const chart = document.querySelector("#chart");
       chart.replaceChildren();
-      const capacity = saturationAmount(tempC);
-      const relativeHumidity = capacity === 0 ? 0 : vaporAmount / capacity * 100;
-
       const left = 76;
       const right = 814;
       const top = 35;
@@ -478,81 +581,88 @@
       const maxAmount = 55;
       const x = (value) => left + (value / 40) * (right - left);
       const y = (value) => bottom - (value / maxAmount) * (bottom - top);
-
-      for (let amount = 0; amount <= 50; amount += 10) {
-        chart.append(
-          svgElement("line", { x1: left, y1: y(amount), x2: right, y2: y(amount), class: "grid" }),
-          svgElement("text", { x: left - 9, y: y(amount) + 3, "text-anchor": "end" }, String(amount))
-        );
-      }
-
-      for (let temp = 0; temp <= 40; temp += 10) {
-        chart.append(
-          svgElement("line", { x1: x(temp), y1: top, x2: x(temp), y2: bottom, class: "grid" }),
-          svgElement("text", { x: x(temp), y: bottom + 16, "text-anchor": "middle" }, `${temp}°`)
-        );
-      }
-
+      drawSaturationCurve(chart, { left, right, top, bottom, x, y }, 16);
       chart.append(
-        svgElement("line", { x1: left, y1: top, x2: left, y2: bottom, class: "axis" }),
-        svgElement("line", { x1: left, y1: bottom, x2: right, y2: bottom, class: "axis" }),
         svgElement("text", { x: left, y: 18 }, "水蒸気量 g/m³"),
         svgElement("text", { x: right, y: bottom + 48, "text-anchor": "end" }, "気温")
       );
 
-      const curve = [];
-      for (let temp = 0; temp <= 40; temp += 1) curve.push(`${temp === 0 ? "M" : "L"}${x(temp)},${y(saturationAmount(temp))}`);
-      chart.append(svgElement("path", { d: curve.join(" "), class: "saturation" }));
-      const barX = x(tempC) - 22;
-      const barWidth = 44;
+      const cooledCapacity = saturationAmount(cooledTemp);
+      const condensed = Math.max(0, vaporAmount - cooledCapacity);
+      const barWidth = 18;
+      const barX = x(cooledTemp) - barWidth / 2;
       const capacityY = y(capacity);
       const vaporY = y(vaporAmount);
-      const bar = svgElement("g", { "aria-hidden": "true" });
-      bar.append(
+      const cooledVaporY = y(cooledVapor);
+      const column = svgElement("g", { "aria-hidden": "true" });
+      const segments = [
+        { topAmount: cooledVapor, bottomAmount: 0, className: "vapor-bar" },
+        { topAmount: vaporAmount, bottomAmount: cooledVapor, className: "condensed-bar" },
+        { topAmount: capacity, bottomAmount: vaporAmount, className: "capacity-bar" }
+      ];
+      for (const segment of segments) {
+        if (segment.topAmount <= segment.bottomAmount) continue;
+        column.append(svgElement("rect", {
+          x: barX,
+          y: y(segment.topAmount),
+          width: barWidth,
+          height: y(segment.bottomAmount) - y(segment.topAmount),
+          class: segment.className
+        }));
+      }
+      column.append(
         svgElement("rect", {
           x: barX, y: capacityY, width: barWidth, height: bottom - capacityY,
-          rx: 4, class: "capacity-bar"
-        }),
-        svgElement("rect", {
-          x: barX, y: vaporY, width: barWidth, height: bottom - vaporY,
-          rx: 4, class: "vapor-bar"
+          rx: 3, fill: "none", stroke: "#8eb6a6", "stroke-width": 1.5
         }),
         svgElement("line", {
-          x1: barX, y1: vaporY, x2: barX + barWidth, y2: vaporY,
-          stroke: "white", "stroke-width": 2
+          x1: barX - 4, y1: y(cooledCapacity),
+          x2: barX + barWidth + 4, y2: y(cooledCapacity),
+          class: "saturation-marker"
         })
       );
-      chart.append(bar);
-      chart.append(svgElement("line", {
-        x1: left, y1: y(vaporAmount), x2: right, y2: y(vaporAmount), class: "vapor"
-      }));
-      chart.append(svgElement("line", {
-        x1: x(tempC), y1: y(vaporAmount), x2: x(cooledTemp), y2: y(cooledVapor), class: "cooling-path"
-      }));
+      chart.append(column);
+
+      const initialX = x(tempC);
       chart.append(
-        svgElement("circle", { cx: x(tempC), cy: y(vaporAmount), r: 8, class: "current-dot" }),
-        svgElement("circle", { cx: x(cooledTemp), cy: y(cooledVapor), r: 8, class: "target-dot" }),
+        svgElement("line", {
+          x1: initialX, y1: top, x2: initialX, y2: bottom,
+          class: "cooling-guide"
+        }),
+        svgElement("circle", {
+          cx: initialX, cy: y(capacity), r: 6, class: "current-dot"
+        }),
+        svgElement("circle", {
+          cx: x(cooledTemp), cy: cooledVaporY, r: 7, class: "target-dot"
+        }),
         svgElement("text", {
-          x: x(tempC) + (tempC < 5 ? 10 : tempC > 35 ? -10 : 0),
+          x: x(cooledTemp) + (cooledTemp > 34 ? -8 : 8),
           y: capacityY - 12,
-          "text-anchor": tempC < 5 ? "start" : tempC > 35 ? "end" : "middle",
-          class: "bar-label"
-        }, `${tempC}°C`),
+          "text-anchor": cooledTemp > 34 ? "end" : "start",
+          class: "cooled-bar-label"
+        }, `冷却後 ${cooledTemp}°C`),
         svgElement("text", {
-          x: x(tempC) + (tempC < 5 ? 28 : tempC > 35 ? -28 : 0),
-          y: relativeHumidity >= 90 ? vaporY + 20 : vaporY - 10,
-          "text-anchor": tempC < 5 ? "start" : tempC > 35 ? "end" : "middle",
-          class: relativeHumidity >= 90 ? "bar-label-inside" : "vapor-label"
-        }, `${vaporAmount.toFixed(1)} g/m³`),
-        svgElement("text", { x: x(cooledTemp) + 12, y: y(cooledVapor) + 22, class: "marker-label" }, "冷却後")
+          x: x(cooledTemp) + (cooledTemp > 34 ? -8 : 8),
+          y: cooledVaporY + (cooledVapor < 4 ? -10 : 18),
+          "text-anchor": cooledTemp > 34 ? "end" : "start",
+          class: "vapor-label"
+        }, `水蒸気 ${cooledVapor.toFixed(1)} g/m³`)
       );
+      if (condensed > 0.05) {
+        chart.append(svgElement("text", {
+          x: x(cooledTemp) + (cooledTemp > 34 ? -12 : 12),
+          y: (vaporY + cooledVaporY) / 2 + 4,
+          "text-anchor": cooledTemp > 34 ? "end" : "start",
+          class: "condensed-label"
+        }, `水滴 ${condensed.toFixed(1)} g/m³`));
+      }
       chart.append(svgElement("rect", {
         x: left, y: top, width: right - left, height: bottom - top,
         fill: "transparent", "pointer-events": "all", class: "chart-hit-area"
       }));
     }
 
-    function setAirFromChart(event) {
+    function setCoolingFromChart(event, clampToPlot = false) {
       const chart = document.querySelector("#chart");
       const bounds = chart.getBoundingClientRect();
       const chartX = (event.clientX - bounds.left) * 840 / bounds.width;
@@ -561,13 +671,11 @@
       const right = 814;
       const top = 35;
       const bottom = 360;
-      if (chartX < left || chartX > right || chartY < top || chartY > bottom) return false;
+      if (!clampToPlot && (chartX < left || chartX > right || chartY < top || chartY > bottom)) return false;
 
-      const tempC = Math.round(((chartX - left) / (right - left)) * 40);
-      const amount = Math.max(0, Math.min(55, ((bottom - chartY) / (bottom - top)) * 55));
-      const humidity = Math.round(Math.min(100, amount / saturationAmount(tempC) * 100));
-      temperatureInput.value = String(tempC);
-      humidityInput.value = String(humidity);
+      const tempC = Number(temperatureInput.value);
+      const targetTemp = Math.round((Math.max(left, Math.min(right, chartX)) - left) / (right - left) * 40);
+      coolingInput.value = String(Math.max(0, Math.min(tempC, tempC - targetTemp)));
       update();
       return true;
     }
@@ -594,7 +702,7 @@
       document.querySelector("#saturation-amount").textContent = capacity.toFixed(1);
       document.querySelector("#humidity-result").textContent = String(relativeHumidity);
       document.querySelector("#dew-point").textContent = pointDew === null ? "—" : `${pointDew.toFixed(1)}`;
-      document.querySelector("#cooling-value").textContent = `−${cooling}°C`;
+      document.querySelector("#cooling-value").textContent = cooling === 0 ? "0°C" : `−${cooling}°C`;
 
       const status = document.querySelector("#status");
       const lessonTitle = document.querySelector("#lesson-title");
@@ -634,23 +742,29 @@
 
       document.querySelector("#chart").setAttribute(
         "aria-label",
-        `${tempC}°C、相対湿度${relativeHumidity}%の空気。実際の水蒸気量${vaporAmount.toFixed(1)} g/m³、飽和水蒸気量${capacity.toFixed(1)} g/m³。`
+        `冷却後の空気のグラフ。初期状態は${tempC}°C、相対湿度${relativeHumidity}%、水蒸気量${vaporAmount.toFixed(1)} g/m³。${cooledTemp}°Cまで冷やすと水蒸気は${cooledVapor.toFixed(1)} g/m³残り、${condensed.toFixed(1)} g/m³が水滴になります。`
       );
-      drawChart(tempC, vaporAmount, cooledTemp, cooledVapor);
+      drawConditionChart(tempC, vaporAmount, capacity);
+      drawChart(tempC, vaporAmount, cooledTemp, cooledVapor, capacity);
     }
 
-    temperatureInput.addEventListener("input", update);
-    humidityInput.addEventListener("input", update);
+    function resetCooling() {
+      coolingInput.value = "0";
+      update();
+    }
+
+    temperatureInput.addEventListener("input", resetCooling);
+    humidityInput.addEventListener("input", resetCooling);
     coolingInput.addEventListener("input", update);
     const chart = document.querySelector("#chart");
     let draggingChart = false;
     chart.addEventListener("pointerdown", (event) => {
-      if (!setAirFromChart(event)) return;
+      if (!setCoolingFromChart(event)) return;
       draggingChart = true;
       chart.setPointerCapture(event.pointerId);
     });
     chart.addEventListener("pointermove", (event) => {
-      if (draggingChart) setAirFromChart(event);
+      if (draggingChart) setCoolingFromChart(event, true);
     });
     chart.addEventListener("pointerup", (event) => {
       draggingChart = false;
@@ -661,6 +775,7 @@
       button.addEventListener("click", () => {
         temperatureInput.value = button.dataset.temp;
         humidityInput.value = button.dataset.rh;
+        coolingInput.value = "0";
         update();
       });
     });
