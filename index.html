@@ -348,6 +348,16 @@
       font-weight: 800;
       line-height: 1.7;
     }
+    .fraction-formula {
+      display: inline-grid;
+      grid-template-rows: auto auto;
+      margin: 0 4px;
+      vertical-align: middle;
+      text-align: center;
+      line-height: 1.4;
+    }
+    .fraction-formula span:first-child { padding: 0 4px 3px; border-bottom: 1px solid currentColor; }
+    .fraction-formula span:last-child { padding: 3px 4px 0; }
     .example-card { margin-top: 14px; padding: 21px; }
     .example-card h2 { font-size: 15px; }
     .example-card p { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.8; }
@@ -544,7 +554,7 @@
             <span class="knowledge-number">02 · RELATIVE HUMIDITY</span>
             <h2>湿度</h2>
             <p>実際に含まれている水蒸気量が、その温度の飽和水蒸気量に対してどれくらいかを表す割合です。</p>
-            <div class="formula">湿度（％）＝ 実際の水蒸気量 ÷ 飽和水蒸気量 × 100</div>
+            <div class="formula">湿度（％）＝ <span class="fraction-formula"><span>実際の水蒸気量（g/m³）</span><span>飽和水蒸気量（g/m³）</span></span> × 100</div>
           </article>
           <article class="card knowledge-card">
             <span class="knowledge-number">03 · DEW POINT</span>
