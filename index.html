@@ -231,10 +231,15 @@
     .chart .axis { stroke: #b8c7c2; stroke-width: 1.5; }
     .chart .saturation { fill: none; stroke: var(--teal); stroke-width: 4; stroke-linecap: round; }
     .chart .vapor { stroke: var(--blue); stroke-width: 3; stroke-dasharray: 8 6; }
+    .chart .capacity-bar { fill: #e8f2ed; stroke: #8eb6a6; stroke-width: 2; }
+    .chart .vapor-bar { fill: var(--blue); }
     .chart .cooling-path { stroke: var(--orange); stroke-width: 2.5; stroke-dasharray: 4 5; }
     .chart .current-dot { fill: var(--blue); stroke: white; stroke-width: 3; }
     .chart .target-dot { fill: var(--orange); stroke: white; stroke-width: 3; }
     .chart .marker-label { fill: var(--ink); font-size: 13px; font-weight: 700; }
+    .chart .bar-label { fill: var(--teal-dark); font-size: 13px; font-weight: 700; }
+    .chart .vapor-label { fill: var(--blue); font-size: 12px; font-weight: 700; }
+    .chart .bar-label-inside { fill: white; font-size: 12px; font-weight: 700; }
     .legend {
       display: flex;
       flex-wrap: wrap;
@@ -246,6 +251,8 @@
     .legend-item { display: inline-flex; align-items: center; gap: 5px; }
     .legend-line { width: 17px; height: 0; border-top: 2px solid var(--teal); }
     .legend-line.vapor { border-color: var(--blue); border-top-style: dashed; }
+    .legend-bar { width: 10px; height: 12px; border: 1px solid #8eb6a6; border-radius: 2px 2px 0 0; background: #e8f2ed; }
+    .legend-bar.vapor { border-color: var(--blue); border-radius: 0; background: var(--blue); }
     .legend-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--orange); }
 
     .cooling {
@@ -404,6 +411,8 @@
             <div class="legend" aria-hidden="true">
               <span class="legend-item"><span class="legend-line"></span>飽和水蒸気量</span>
               <span class="legend-item"><span class="legend-line vapor"></span>いまの水蒸気量</span>
+              <span class="legend-item"><span class="legend-bar vapor"></span>含まれている水蒸気</span>
+              <span class="legend-item"><span class="legend-bar"></span>まだ含める余裕</span>
               <span class="legend-item"><span class="legend-dot"></span>冷やしたとき</span>
             </div>
           </div>
@@ -459,6 +468,8 @@
     function drawChart(tempC, vaporAmount, cooledTemp, cooledVapor) {
       const chart = document.querySelector("#chart");
       chart.replaceChildren();
+      const capacity = saturationAmount(tempC);
+      const relativeHumidity = capacity === 0 ? 0 : vaporAmount / capacity * 100;
 
       const left = 76;
       const right = 814;
@@ -492,6 +503,26 @@
       const curve = [];
       for (let temp = 0; temp <= 40; temp += 1) curve.push(`${temp === 0 ? "M" : "L"}${x(temp)},${y(saturationAmount(temp))}`);
       chart.append(svgElement("path", { d: curve.join(" "), class: "saturation" }));
+      const barX = x(tempC) - 22;
+      const barWidth = 44;
+      const capacityY = y(capacity);
+      const vaporY = y(vaporAmount);
+      const bar = svgElement("g", { "aria-hidden": "true" });
+      bar.append(
+        svgElement("rect", {
+          x: barX, y: capacityY, width: barWidth, height: bottom - capacityY,
+          rx: 4, class: "capacity-bar"
+        }),
+        svgElement("rect", {
+          x: barX, y: vaporY, width: barWidth, height: bottom - vaporY,
+          rx: 4, class: "vapor-bar"
+        }),
+        svgElement("line", {
+          x1: barX, y1: vaporY, x2: barX + barWidth, y2: vaporY,
+          stroke: "white", "stroke-width": 2
+        })
+      );
+      chart.append(bar);
       chart.append(svgElement("line", {
         x1: left, y1: y(vaporAmount), x2: right, y2: y(vaporAmount), class: "vapor"
       }));
@@ -501,7 +532,18 @@
       chart.append(
         svgElement("circle", { cx: x(tempC), cy: y(vaporAmount), r: 8, class: "current-dot" }),
         svgElement("circle", { cx: x(cooledTemp), cy: y(cooledVapor), r: 8, class: "target-dot" }),
-        svgElement("text", { x: x(tempC) + 12, y: y(vaporAmount) - 12, class: "marker-label" }, "いま"),
+        svgElement("text", {
+          x: x(tempC) + (tempC < 5 ? 10 : tempC > 35 ? -10 : 0),
+          y: capacityY - 12,
+          "text-anchor": tempC < 5 ? "start" : tempC > 35 ? "end" : "middle",
+          class: "bar-label"
+        }, `${tempC}°C`),
+        svgElement("text", {
+          x: x(tempC) + (tempC < 5 ? 28 : tempC > 35 ? -28 : 0),
+          y: relativeHumidity >= 90 ? vaporY + 20 : vaporY - 10,
+          "text-anchor": tempC < 5 ? "start" : tempC > 35 ? "end" : "middle",
+          class: relativeHumidity >= 90 ? "bar-label-inside" : "vapor-label"
+        }, `${vaporAmount.toFixed(1)} g/m³`),
         svgElement("text", { x: x(cooledTemp) + 12, y: y(cooledVapor) + 22, class: "marker-label" }, "冷却後")
       );
       chart.append(svgElement("rect", {
