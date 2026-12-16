@@ -14,7 +14,7 @@ There is currently no single-test command or full-test command.
 
 ## Architecture
 
-The app is a single static HTML page with embedded CSS and JavaScript. Header buttons switch between the simulator view and a basics/quiz view without navigating away. In the simulator, `update()` reads the temperature, relative-humidity, and cooling controls and refreshes the values and SVG charts. The condition preview remains tied to the selected initial air conditions; the main chart is independently controlled by cooling interaction. The basics view contains concept cards and per-question quiz feedback. The page has no external runtime dependencies or data services.
+The app is a single static HTML page with embedded CSS and JavaScript. Header buttons switch between the simulator view and a basics/quiz view without navigating away. In the simulator, `update()` reads the temperature, humidity, and cooling controls and refreshes the values and SVG charts. The condition preview remains tied to the selected initial air conditions; the main chart is independently controlled by cooling interaction. The basics view contains concept cards, a three-question prerequisite quiz, and a five-question challenge that unlocks only after the basics quiz is cleared. Keep quiz completion and feedback logic synchronized with those question groups. The page has no external runtime dependencies or data services.
 
 The calculation helpers use a Magnus approximation for saturation vapor pressure, convert it to saturation absolute humidity in g/m³, derive actual water-vapor amount from relative humidity, and calculate dew point. Keep the chart and teaching text synchronized with these values when changing the model.
 
