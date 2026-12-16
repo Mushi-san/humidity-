@@ -70,6 +70,18 @@
       font-size: 11px;
       font-weight: 700;
     }
+    .view-nav { display: flex; gap: 7px; }
+    .view-nav button {
+      padding: 9px 13px;
+      border: 1px solid #dfe9e4;
+      border-radius: 999px;
+      color: var(--teal-dark);
+      background: rgb(255 255 255 / 70%);
+      font-size: 11px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    .view-nav button[aria-pressed="true"] { border-color: var(--teal); color: #fff; background: var(--teal); }
 
     .intro { padding: 27px 0 28px; }
     .eyebrow {
@@ -319,6 +331,45 @@
     .lesson h2 { margin: 1px 0 4px; font-size: 12px; }
     .lesson p { margin: 0; color: #536a69; font-size: 11px; line-height: 1.8; }
     .lesson strong { color: var(--ink); }
+    .basics-intro { padding-bottom: 18px; }
+    .knowledge-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .knowledge-card { padding: 21px; }
+    .knowledge-number { color: var(--teal); font-size: 10px; font-weight: 800; letter-spacing: .12em; }
+    .knowledge-card h2 { margin-top: 8px; font-size: 16px; }
+    .knowledge-card p { margin: 10px 0 0; color: var(--muted); font-size: 12px; line-height: 1.85; }
+    .formula {
+      margin-top: 13px;
+      padding: 11px;
+      border-radius: 10px;
+      color: var(--teal-dark);
+      background: #edf6f2;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.7;
+    }
+    .example-card { margin-top: 14px; padding: 21px; }
+    .example-card h2 { font-size: 15px; }
+    .example-card p { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.8; }
+    .quiz { margin: 20px 0 35px; padding: 23px; }
+    .quiz-header { margin-bottom: 18px; }
+    .quiz-header h2 { font-size: 18px; }
+    .quiz-question { padding: 17px 0; border-top: 1px solid var(--line); }
+    .quiz-question h3 { margin: 0; font-size: 13px; line-height: 1.7; }
+    .quiz-choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; }
+    .quiz-choice {
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fff;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .quiz-choice:hover { border-color: #9dc9bc; background: #f2f8f5; }
+    .quiz-choice:disabled { cursor: default; opacity: .8; }
+    .quiz-feedback { min-height: 1.6em; margin: 9px 0 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
+    .quiz-feedback.correct { color: var(--teal-dark); }
+    .quiz-feedback.incorrect { color: #a45b25; }
     footer { padding: 0 0 23px; color: #8a999b; text-align: center; font-size: 9px; }
 
     @media (max-width: 900px) {
@@ -338,6 +389,10 @@
       .stats { grid-template-columns: 1fr 1fr; }
       .chart-help { line-height: 1.6; }
       .lesson { margin-top: 14px; }
+      .knowledge-grid { grid-template-columns: 1fr; }
+      .view-nav { gap: 5px; }
+      .view-nav button { padding: 8px 10px; font-size: 10px; }
+      .quiz { padding: 19px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -355,10 +410,14 @@
           <div class="brand-caption">お天気を、しくみから知ろう</div>
         </div>
       </div>
-      <span class="chapter">LESSON 01 · 湿度</span>
+      <nav class="view-nav" aria-label="ページ選択">
+        <button type="button" class="view-button" data-view="simulator-page" aria-pressed="true">シミュレーター</button>
+        <button type="button" class="view-button" data-view="basics-page" aria-pressed="false">基礎を確認</button>
+      </nav>
     </header>
 
     <main>
+      <section id="simulator-page" class="app-view">
       <section class="intro" aria-labelledby="page-title">
         <p class="eyebrow">THE INVISIBLE WATER IN THE AIR</p>
         <h1 id="page-title">空気の中の水を、<br>動かしてみよう。</h1>
@@ -465,6 +524,76 @@
           <p id="lesson-copy">相対湿度は、実際の水蒸気量が飽和水蒸気量の何％かを表します。<strong>温度が上がるほど、空気が含める水蒸気の量も増えます。</strong></p>
         </div>
       </aside>
+      </section>
+
+      <section id="basics-page" class="app-view" hidden>
+        <section class="intro basics-intro" aria-labelledby="basics-title">
+          <p class="eyebrow">QUICK REVIEW</p>
+          <h1 id="basics-title">湿度のきほんを<br>おさらいしよう。</h1>
+          <p class="intro-copy">飽和水蒸気量・相対湿度・露点のつながりを確認して、最後にミニクイズに挑戦してみましょう。</p>
+        </section>
+
+        <section class="knowledge-grid" aria-label="湿度の基本用語">
+          <article class="card knowledge-card">
+            <span class="knowledge-number">01 · AIR CAPACITY</span>
+            <h2>飽和水蒸気量</h2>
+            <p>空気 1 m³ に含むことができる水蒸気の最大量です。温度が高いほど大きくなり、低いほど小さくなります。</p>
+            <div class="formula">温度が上がる → 空気の「入れもの」が大きくなる</div>
+          </article>
+          <article class="card knowledge-card">
+            <span class="knowledge-number">02 · RELATIVE HUMIDITY</span>
+            <h2>相対湿度</h2>
+            <p>実際に含まれている水蒸気量が、その温度の飽和水蒸気量に対してどれくらいかを表す割合です。</p>
+            <div class="formula">相対湿度（％）＝ 実際の水蒸気量 ÷ 飽和水蒸気量 × 100</div>
+          </article>
+          <article class="card knowledge-card">
+            <span class="knowledge-number">03 · DEW POINT</span>
+            <h2>露点</h2>
+            <p>空気を水蒸気を加えずに冷やしたとき、相対湿度が100％になり、水滴ができ始める温度です。</p>
+            <div class="formula">露点まで冷やす → 飽和<br>さらに冷やす → 水滴ができる</div>
+          </article>
+        </section>
+
+        <section class="card example-card" aria-labelledby="example-title">
+          <h2 id="example-title">温度を変えると湿度はどうなる？</h2>
+          <p>水蒸気の量が同じまま気温が上がると、飽和水蒸気量が増えるため、相対湿度は下がります。反対に冷やすと相対湿度は上がり、露点を下回ると余分な水蒸気が水滴になります。</p>
+        </section>
+
+        <section class="card quiz" aria-labelledby="quiz-title">
+          <div class="quiz-header">
+            <p class="eyebrow">CHECK YOUR UNDERSTANDING</p>
+            <h2 id="quiz-title">ミニクイズ</h2>
+            <p class="subheading">選択肢を押して、理解できたか確認しましょう。</p>
+          </div>
+          <div class="quiz-question" data-answer="b" data-explanation="飽和水蒸気量は温度が高いほど大きくなります。">
+            <h3>1. 気温が上がると、飽和水蒸気量はどうなる？</h3>
+            <div class="quiz-choices">
+              <button type="button" class="quiz-choice" data-choice="a">小さくなる</button>
+              <button type="button" class="quiz-choice" data-choice="b">大きくなる</button>
+              <button type="button" class="quiz-choice" data-choice="c">変わらない</button>
+            </div>
+            <p class="quiz-feedback" aria-live="polite"></p>
+          </div>
+          <div class="quiz-question" data-answer="c" data-explanation="相対湿度は「実際の水蒸気量 ÷ 飽和水蒸気量 × 100」で求めます。">
+            <h3>2. 相対湿度を求める式はどれ？</h3>
+            <div class="quiz-choices">
+              <button type="button" class="quiz-choice" data-choice="a">飽和水蒸気量 ÷ 実際の水蒸気量 × 100</button>
+              <button type="button" class="quiz-choice" data-choice="b">実際の水蒸気量 ＋ 飽和水蒸気量</button>
+              <button type="button" class="quiz-choice" data-choice="c">実際の水蒸気量 ÷ 飽和水蒸気量 × 100</button>
+            </div>
+            <p class="quiz-feedback" aria-live="polite"></p>
+          </div>
+          <div class="quiz-question" data-answer="a" data-explanation="露点を下回ると、空気が含みきれなくなった水蒸気が水滴になります。">
+            <h3>3. 空気を露点よりさらに冷やすと、どうなる？</h3>
+            <div class="quiz-choices">
+              <button type="button" class="quiz-choice" data-choice="a">余分な水蒸気が水滴になる</button>
+              <button type="button" class="quiz-choice" data-choice="b">飽和水蒸気量が増える</button>
+              <button type="button" class="quiz-choice" data-choice="c">相対湿度が必ず0％になる</button>
+            </div>
+            <p class="quiz-feedback" aria-live="polite"></p>
+          </div>
+        </section>
+      </section>
     </main>
 
     <footer>飽和水蒸気量は気温からの近似計算です。学習用の目安としてご利用ください。</footer>
@@ -756,6 +885,35 @@
     temperatureInput.addEventListener("input", resetCooling);
     humidityInput.addEventListener("input", resetCooling);
     coolingInput.addEventListener("input", update);
+    document.querySelectorAll(".view-button").forEach((button) => {
+      button.addEventListener("click", () => {
+        const selectedView = button.dataset.view;
+        document.querySelectorAll(".app-view").forEach((view) => {
+          view.hidden = view.id !== selectedView;
+        });
+        document.querySelectorAll(".view-button").forEach((viewButton) => {
+          viewButton.setAttribute("aria-pressed", String(viewButton === button));
+        });
+      });
+    });
+
+    document.querySelectorAll(".quiz-question").forEach((question) => {
+      const feedback = question.querySelector(".quiz-feedback");
+      question.querySelectorAll(".quiz-choice").forEach((choice) => {
+        choice.addEventListener("click", () => {
+          const isCorrect = choice.dataset.choice === question.dataset.answer;
+          question.querySelectorAll(".quiz-choice").forEach((option) => {
+            option.setAttribute("aria-pressed", String(option === choice));
+          });
+          feedback.classList.toggle("correct", isCorrect);
+          feedback.classList.toggle("incorrect", !isCorrect);
+          feedback.textContent = isCorrect
+            ? `正解です。${question.dataset.explanation}`
+            : `おしい！もう一度考えてみましょう。${question.dataset.explanation}`;
+        });
+      });
+    });
+
     const chart = document.querySelector("#chart");
     let draggingChart = false;
     chart.addEventListener("pointerdown", (event) => {
