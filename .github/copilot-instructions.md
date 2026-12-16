@@ -2,25 +2,25 @@
 
 ## Repository state
 
-This repository currently contains only `README.md` (`# humidity-`). There is no application source, build manifest, test suite, lint configuration, or established package structure in the tracked tree.
+This repository is a small, dependency-free educational web app. `index.html` contains the app's structure, styles, and browser-side JavaScript; there is no framework or package/build setup.
 
 ## Build, test, and lint
 
 No build, test, or lint commands are defined. Do not invent or assume package-manager or framework commands.
 
-Before choosing tooling for a new implementation, inspect the repository root and check for newly added dependency manifests and configuration files. If they exist, follow the commands declared by that tooling; otherwise run no build/test/lint step until a relevant manifest is present.
+The app can be opened directly from `index.html`. Before choosing tooling for a new implementation, inspect the repository root and check for newly added dependency manifests and configuration files. If they exist, follow the commands declared by that tooling.
 
 There is currently no single-test command or full-test command.
 
 ## Architecture
 
-No application architecture exists yet. `README.md` is the only tracked file and contains only the repository title.
+The app is a single static HTML page with embedded CSS and JavaScript. The browser-side `update()` function reads the temperature, relative-humidity, and cooling controls, calculates the display values, updates the lesson text, and redraws an inline SVG chart. The page has no external runtime dependencies or data services.
 
-Treat new code as an implementation starting point rather than an extension of an undocumented subsystem. Update this file when source files or a build/test setup make the architecture and workflows concrete.
+The calculation helpers use a Magnus approximation for saturation vapor pressure, convert it to saturation absolute humidity in g/m³, derive actual water-vapor amount from relative humidity, and calculate dew point. Keep the chart and teaching text synchronized with these values when changing the model.
 
 ## Repository conventions
 
 - Keep the Markdown title in `README.md` as-is unless the project or repository purpose has been intentionally changed.
-- Preserve a flat, minimal repository layout unless a specific framework or implementation plan requires generated directories.
-- Do not add framework, dependency, CI, or editor assumptions that are not supported by repository files or a new requirement.
-- Keep `.github/copilot-instructions.md` accurate as the repository grows; remove statements such as "no source" and "no build manifest" when they become false.
+- Keep the app dependency-free and self-contained in `index.html` unless a requirement justifies introducing a build system.
+- The interface copy is Japanese and the page declares `lang="ja"`; preserve Japanese labeling and accessible control names when changing the UI.
+- Keep `.github/copilot-instructions.md` accurate as the app and its tooling evolve.

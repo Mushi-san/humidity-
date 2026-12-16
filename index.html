@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8f6">
+  <meta name="description" content="温度と湿度を動かしながら、飽和水蒸気量と露点を体験できる学習アプリです。">
+  <title>空気と水のレッスン | 湿度を体験しよう</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172d35;
+      --muted: #64777b;
+      --paper: #f5f8f6;
+      --card: #fff;
+      --line: #e4ece8;
+      --teal: #167c79;
+      --teal-dark: #105e5c;
+      --mint: #e4f2ee;
+      --blue: #4285b5;
+      --orange: #e89151;
+      --shadow: 0 14px 40px rgb(23 45 53 / 6%);
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 86% 0%, rgb(213 235 226 / 60%), transparent 29rem),
+        var(--paper);
+    }
+
+    button, input { font: inherit; }
+    button { color: inherit; }
+
+    .page { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 27px 0 24px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border-radius: 13px;
+      color: #fff;
+      background: var(--teal);
+      font-size: 19px;
+    }
+    .brand-name { font-size: 13px; font-weight: 800; letter-spacing: .04em; }
+    .brand-caption { margin-top: 2px; color: var(--muted); font-size: 10px; }
+    .chapter {
+      padding: 7px 12px;
+      border: 1px solid #dfe9e4;
+      border-radius: 999px;
+      color: var(--teal-dark);
+      background: rgb(255 255 255 / 62%);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .intro { padding: 27px 0 28px; }
+    .eyebrow {
+      margin: 0 0 9px;
+      color: var(--teal);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .12em;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(27px, 4vw, 39px);
+      letter-spacing: -.045em;
+      line-height: 1.35;
+    }
+    .intro-copy {
+      max-width: 610px;
+      margin: 11px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.9;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+    .card {
+      border: 1px solid rgb(225 234 230 / 90%);
+      border-radius: 19px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+    .controls { padding: 24px; }
+    .card-heading {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    h2 { margin: 0; font-size: 17px; letter-spacing: -.02em; }
+    .subheading { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
+    .sparkle { color: #d8965a; font-size: 18px; }
+
+    .control-block { margin-top: 21px; }
+    .control-label {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .control-label label { font-size: 13px; font-weight: 750; }
+    .control-value { color: var(--teal-dark); font-size: 17px; font-weight: 800; }
+    .control-value small { margin-left: 2px; font-size: 11px; font-weight: 700; }
+
+    input[type="range"] {
+      display: block;
+      width: 100%;
+      height: 22px;
+      margin: 0;
+      accent-color: var(--teal);
+      cursor: pointer;
+    }
+    input[type="range"]:focus-visible, button:focus-visible {
+      outline: 3px solid #91ccc1;
+      outline-offset: 3px;
+    }
+    .range-ends {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 2px;
+      color: #8a9a9c;
+      font-size: 10px;
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 20px;
+      padding-top: 17px;
+      border-top: 1px solid var(--line);
+    }
+    .preset-label {
+      width: 100%;
+      margin-bottom: 2px;
+      color: var(--muted);
+      font-size: 10px;
+    }
+    .preset {
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      font-size: 10px;
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+    }
+    .preset:hover { border-color: #9dc9bc; background: #f2f8f5; }
+
+    .result-card { padding: 24px; overflow: hidden; }
+    .result-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .status-pill {
+      padding: 6px 9px;
+      border-radius: 999px;
+      color: var(--teal-dark);
+      background: var(--mint);
+      font-size: 10px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+    .status-pill.saturated { color: #a45b25; background: #fff0e3; }
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .stat {
+      min-height: 91px;
+      padding: 13px 14px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #fbfdfc;
+    }
+    .stat-label { color: var(--muted); font-size: 10px; }
+    .stat-number { margin-top: 8px; font-size: 22px; font-weight: 800; letter-spacing: -.04em; }
+    .stat-number small { margin-left: 4px; color: var(--muted); font-size: 10px; font-weight: 600; letter-spacing: 0; }
+    .chart-wrap { margin-top: 16px; }
+    .chart-title { margin: 0 0 5px; font-size: 11px; font-weight: 750; }
+    .chart {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+    .chart text { fill: #819194; font-family: inherit; font-size: 9px; }
+    .chart .grid { stroke: #e9efec; stroke-width: 1; }
+    .chart .axis { stroke: #b8c7c2; stroke-width: 1; }
+    .chart .saturation { fill: none; stroke: var(--teal); stroke-width: 3; stroke-linecap: round; }
+    .chart .vapor { stroke: var(--blue); stroke-width: 2; stroke-dasharray: 5 4; }
+    .chart .current-dot { fill: var(--blue); stroke: white; stroke-width: 2; }
+    .chart .target-dot { fill: var(--orange); stroke: white; stroke-width: 2; }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 9px;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .legend-line { width: 17px; height: 0; border-top: 2px solid var(--teal); }
+    .legend-line.vapor { border-color: var(--blue); border-top-style: dashed; }
+    .legend-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--orange); }
+
+    .cooling {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 3px 14px;
+      margin-top: 17px;
+      padding: 13px 14px 11px;
+      border-radius: 13px;
+      background: #f5f8f6;
+    }
+    .cooling-label { font-size: 11px; font-weight: 750; }
+    .cooling-value { color: #b96c35; font-size: 12px; font-weight: 800; }
+    .cooling input { grid-column: 1 / -1; }
+    .cooling-note { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+
+    .lesson {
+      display: grid;
+      grid-template-columns: 38px 1fr;
+      gap: 12px;
+      margin: 18px 0 35px;
+      padding: 17px 19px;
+      border: 1px solid #dbeae4;
+      border-radius: 15px;
+      background: #edf6f2;
+    }
+    .lesson-icon {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 11px;
+      color: var(--teal-dark);
+      background: #d7ece4;
+      font-size: 16px;
+    }
+    .lesson h2 { margin: 1px 0 4px; font-size: 12px; }
+    .lesson p { margin: 0; color: #536a69; font-size: 11px; line-height: 1.8; }
+    .lesson strong { color: var(--ink); }
+    footer { padding: 0 0 23px; color: #8a999b; text-align: center; font-size: 9px; }
+
+    @media (max-width: 760px) {
+      .page { width: min(620px, calc(100% - 28px)); }
+      header { padding-top: 19px; }
+      .intro { padding: 23px 0 21px; }
+      .workspace { grid-template-columns: 1fr; gap: 13px; }
+      .controls, .result-card { padding: 20px; }
+      .result-card { order: 2; }
+      .controls { order: 1; }
+      .lesson { margin-top: 14px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">滴</div>
+        <div>
+          <div class="brand-name">空気と水のレッスン</div>
+          <div class="brand-caption">お天気を、しくみから知ろう</div>
+        </div>
+      </div>
+      <span class="chapter">LESSON 01 · 湿度</span>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">THE INVISIBLE WATER IN THE AIR</p>
+        <h1 id="page-title">空気の中の水を、<br>動かしてみよう。</h1>
+        <p class="intro-copy">空気に含まれる水蒸気の量は、温度によって変わります。温度と湿度を動かして、「飽和水蒸気量」と「露点」の関係を見てみましょう。</p>
+      </section>
+
+      <section class="workspace" aria-label="湿度のシミュレーション">
+        <div class="card controls">
+          <div class="card-heading">
+            <div>
+              <h2>空気の条件を設定</h2>
+              <p class="subheading">スライダーを動かすと、空気の状態が変化します。</p>
+            </div>
+            <span class="sparkle" aria-hidden="true">✳</span>
+          </div>
+
+          <div class="control-block">
+            <div class="control-label">
+              <label for="temperature">気温</label>
+              <output class="control-value" id="temperature-value" for="temperature">20<small>°C</small></output>
+            </div>
+            <input id="temperature" type="range" min="0" max="40" step="1" value="20">
+            <div class="range-ends" aria-hidden="true"><span>0°C</span><span>40°C</span></div>
+          </div>
+
+          <div class="control-block">
+            <div class="control-label">
+              <label for="humidity">相対湿度</label>
+              <output class="control-value" id="humidity-value" for="humidity">60<small>%</small></output>
+            </div>
+            <input id="humidity" type="range" min="0" max="100" step="1" value="60">
+            <div class="range-ends" aria-hidden="true"><span>0%</span><span>100%</span></div>
+          </div>
+
+          <div class="preset-row" aria-label="条件プリセット">
+            <span class="preset-label">条件をえらんでみる</span>
+            <button class="preset" type="button" data-temp="5" data-rh="60">冬の外気</button>
+            <button class="preset" type="button" data-temp="20" data-rh="50">春の室内</button>
+            <button class="preset" type="button" data-temp="30" data-rh="75">蒸し暑い日</button>
+          </div>
+        </div>
+
+        <div class="card result-card" aria-live="polite">
+          <div class="result-top">
+            <div>
+              <h2>いまの空気</h2>
+              <p class="subheading">1 m³ の空気に含まれる水蒸気</p>
+            </div>
+            <span class="status-pill" id="status">まだ水蒸気を含める</span>
+          </div>
+
+          <div class="stats">
+            <div class="stat">
+              <div class="stat-label">実際の水蒸気量</div>
+              <div class="stat-number"><span id="actual-amount">10.4</span><small>g/m³</small></div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">飽和水蒸気量</div>
+              <div class="stat-number"><span id="saturation-amount">17.3</span><small>g/m³</small></div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">相対湿度</div>
+              <div class="stat-number"><span id="humidity-result">60</span><small>%</small></div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">露点</div>
+              <div class="stat-number"><span id="dew-point">12.0</span><small>°C</small></div>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <p class="chart-title">温度が変わると、空気の「入れもの」はどうなる？</p>
+            <svg class="chart" id="chart" viewBox="0 0 620 260" role="img" aria-label="温度ごとの飽和水蒸気量と現在の水蒸気量を示すグラフ"></svg>
+            <div class="legend" aria-hidden="true">
+              <span class="legend-item"><span class="legend-line"></span>飽和水蒸気量</span>
+              <span class="legend-item"><span class="legend-line vapor"></span>いまの水蒸気量</span>
+              <span class="legend-item"><span class="legend-dot"></span>冷やしたとき</span>
+            </div>
+          </div>
+
+          <div class="cooling">
+            <span class="cooling-label">この空気を冷やしてみる</span>
+            <output class="cooling-value" id="cooling-value" for="cooling">−5°C</output>
+            <input id="cooling" type="range" min="0" max="15" step="1" value="5" aria-label="空気を冷やす温度">
+            <p class="cooling-note" id="cooling-note">露点に近づくと、空気中の水蒸気が水滴になります。</p>
+          </div>
+        </div>
+      </section>
+
+      <aside class="lesson" aria-live="polite">
+        <div class="lesson-icon" aria-hidden="true">💡</div>
+        <div>
+          <h2 id="lesson-title">湿度は「割合」</h2>
+          <p id="lesson-copy">相対湿度は、実際の水蒸気量が飽和水蒸気量の何％かを表します。<strong>温度が上がるほど、空気が含める水蒸気の量も増えます。</strong></p>
+        </div>
+      </aside>
+    </main>
+
+    <footer>飽和水蒸気量は気温からの近似計算です。学習用の目安としてご利用ください。</footer>
+  </div>
+
+  <script>
+    "use strict";
+
+    const temperatureInput = document.querySelector("#temperature");
+    const humidityInput = document.querySelector("#humidity");
+    const coolingInput = document.querySelector("#cooling");
+
+    function saturationAmount(tempC) {
+      const vaporPressure = 6.112 * Math.exp((17.67 * tempC) / (243.5 + tempC));
+      return (216.7 * vaporPressure) / (tempC + 273.15);
+    }
+
+    function dewPoint(tempC, relativeHumidity) {
+      if (relativeHumidity === 0) return null;
+      const a = 17.67;
+      const b = 243.5;
+      const gamma = Math.log(relativeHumidity / 100) + (a * tempC) / (b + tempC);
+      return (b * gamma) / (a - gamma);
+    }
+
+    function svgElement(tag, attributes = {}, text = "") {
+      const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+      if (text) element.textContent = text;
+      return element;
+    }
+
+    function drawChart(tempC, vaporAmount, cooledTemp, cooledVapor) {
+      const chart = document.querySelector("#chart");
+      chart.replaceChildren();
+
+      const left = 48;
+      const right = 600;
+      const top = 14;
+      const bottom = 218;
+      const maxAmount = 55;
+      const x = (value) => left + (value / 40) * (right - left);
+      const y = (value) => bottom - (value / maxAmount) * (bottom - top);
+
+      for (let amount = 0; amount <= 50; amount += 10) {
+        chart.append(
+          svgElement("line", { x1: left, y1: y(amount), x2: right, y2: y(amount), class: "grid" }),
+          svgElement("text", { x: left - 9, y: y(amount) + 3, "text-anchor": "end" }, String(amount))
+        );
+      }
+
+      for (let temp = 0; temp <= 40; temp += 10) {
+        chart.append(
+          svgElement("line", { x1: x(temp), y1: top, x2: x(temp), y2: bottom, class: "grid" }),
+          svgElement("text", { x: x(temp), y: bottom + 16, "text-anchor": "middle" }, `${temp}°`)
+        );
+      }
+
+      chart.append(
+        svgElement("line", { x1: left, y1: top, x2: left, y2: bottom, class: "axis" }),
+        svgElement("line", { x1: left, y1: bottom, x2: right, y2: bottom, class: "axis" }),
+        svgElement("text", { x: left, y: 9 }, "水蒸気量 g/m³"),
+        svgElement("text", { x: right, y: bottom + 31, "text-anchor": "end" }, "気温")
+      );
+
+      const curve = [];
+      for (let temp = 0; temp <= 40; temp += 1) curve.push(`${temp === 0 ? "M" : "L"}${x(temp)},${y(saturationAmount(temp))}`);
+      chart.append(svgElement("path", { d: curve.join(" "), class: "saturation" }));
+      chart.append(svgElement("line", {
+        x1: left, y1: y(vaporAmount), x2: right, y2: y(vaporAmount), class: "vapor"
+      }));
+      chart.append(
+        svgElement("circle", { cx: x(tempC), cy: y(vaporAmount), r: 5, class: "current-dot" }),
+        svgElement("circle", { cx: x(cooledTemp), cy: y(cooledVapor), r: 5, class: "target-dot" })
+      );
+    }
+
+    function update() {
+      const tempC = Number(temperatureInput.value);
+      const relativeHumidity = Number(humidityInput.value);
+      const maxCooling = tempC;
+      coolingInput.max = String(maxCooling);
+      if (Number(coolingInput.value) > maxCooling) coolingInput.value = String(maxCooling);
+
+      const cooling = Number(coolingInput.value);
+      const cooledTemp = tempC - cooling;
+      const capacity = saturationAmount(tempC);
+      const vaporAmount = capacity * relativeHumidity / 100;
+      const cooledCapacity = saturationAmount(cooledTemp);
+      const condensed = Math.max(0, vaporAmount - cooledCapacity);
+      const cooledVapor = vaporAmount - condensed;
+      const pointDew = dewPoint(tempC, relativeHumidity);
+
+      document.querySelector("#temperature-value").innerHTML = `${tempC}<small>°C</small>`;
+      document.querySelector("#humidity-value").innerHTML = `${relativeHumidity}<small>%</small>`;
+      document.querySelector("#actual-amount").textContent = vaporAmount.toFixed(1);
+      document.querySelector("#saturation-amount").textContent = capacity.toFixed(1);
+      document.querySelector("#humidity-result").textContent = String(relativeHumidity);
+      document.querySelector("#dew-point").textContent = pointDew === null ? "—" : `${pointDew.toFixed(1)}`;
+      document.querySelector("#cooling-value").textContent = `−${cooling}°C`;
+
+      const status = document.querySelector("#status");
+      const lessonTitle = document.querySelector("#lesson-title");
+      const lessonCopy = document.querySelector("#lesson-copy");
+      const coolingNote = document.querySelector("#cooling-note");
+      const isSaturated = relativeHumidity === 100;
+
+      status.textContent = isSaturated ? "水蒸気でいっぱい" : "まだ水蒸気を含める";
+      status.classList.toggle("saturated", isSaturated);
+
+      if (relativeHumidity === 0) {
+        lessonTitle.textContent = "水蒸気がない空気";
+        lessonCopy.innerHTML = "実際の水蒸気量が0なので、相対湿度も0％です。露点は水蒸気がないため定まりません。";
+      } else if (isSaturated) {
+        lessonTitle.textContent = "空気は水蒸気でいっぱい";
+        lessonCopy.innerHTML = "相対湿度100％は、実際の水蒸気量と飽和水蒸気量が同じ状態。<strong>さらに冷やすと、余分な水蒸気が水滴になります。</strong>";
+      } else {
+        lessonTitle.textContent = "湿度は「割合」";
+        lessonCopy.innerHTML = `相対湿度は、実際の水蒸気量が飽和水蒸気量の何％かを表します。<strong>温度が上がるほど、空気が含める水蒸気の量も増えます。</strong>`;
+      }
+
+      if (relativeHumidity === 0) {
+        coolingNote.textContent = "水蒸気がないため、冷やしても水滴はできません。";
+      } else if (condensed > 0.05) {
+        coolingNote.textContent = `露点を下回り、水滴が約${condensed.toFixed(1)} g/m³できます。`;
+      } else if (cooling === 0) {
+        coolingNote.textContent = isSaturated
+          ? "すでに飽和状態です。少し冷やすと水滴ができます。"
+          : `冷やす量を増やすと、露点（${pointDew.toFixed(1)}°C）で水滴ができ始めます。`;
+      } else if (isSaturated) {
+        coolingNote.textContent = `すでに飽和状態です。冷やすと約${condensed.toFixed(1)} g/m³が水滴になります。`;
+      } else if (pointDew !== null && cooledTemp <= pointDew + 0.3) {
+        coolingNote.textContent = `露点（${pointDew.toFixed(1)}°C）に達しました。空気中の水蒸気が水滴になります。`;
+      } else {
+        coolingNote.textContent = `冷やした後も水蒸気は空気中にあります。露点は${pointDew.toFixed(1)}°Cです。`;
+      }
+
+      document.querySelector("#chart").setAttribute(
+        "aria-label",
+        `${tempC}°C、相対湿度${relativeHumidity}%の空気。実際の水蒸気量${vaporAmount.toFixed(1)} g/m³、飽和水蒸気量${capacity.toFixed(1)} g/m³。`
+      );
+      drawChart(tempC, vaporAmount, cooledTemp, cooledVapor);
+    }
+
+    temperatureInput.addEventListener("input", update);
+    humidityInput.addEventListener("input", update);
+    coolingInput.addEventListener("input", update);
+    document.querySelectorAll(".preset").forEach((button) => {
+      button.addEventListener("click", () => {
+        temperatureInput.value = button.dataset.temp;
+        humidityInput.value = button.dataset.rh;
+        update();
+      });
+    });
+
+    update();
+  </script>
+</body>
+</html>
