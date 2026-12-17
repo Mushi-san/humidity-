@@ -289,6 +289,7 @@
     .chart .vapor-label { fill: var(--blue); font-size: 12px; font-weight: 700; }
     .chart .bar-label-inside { fill: white; font-size: 12px; font-weight: 700; }
     .chart .condensed-label { fill: #a45b25; font-size: 12px; font-weight: 700; }
+    .chart.is-setting-air-conditions .chart-afterimage { display: none; }
     .legend {
       display: flex;
       flex-wrap: wrap;
@@ -318,6 +319,7 @@
     .cooling-label { font-size: 11px; font-weight: 750; }
     .cooling-value { color: #b96c35; font-size: 12px; font-weight: 800; }
     .cooling input { grid-column: 1 / -1; }
+    #cooling { direction: rtl; }
     .cooling-note { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
 
     .lesson {
@@ -549,7 +551,7 @@
 
           <div class="cooling">
             <span class="cooling-label">この空気を冷やしてみる</span>
-            <output class="cooling-value" id="cooling-value" for="cooling">−5°C</output>
+            <output class="cooling-value" id="cooling-value" for="cooling">設定温度より 0°C</output>
             <input id="cooling" type="range" min="0" max="20" step="1" value="0" aria-label="空気を冷やす温度">
             <p class="cooling-note" id="cooling-note">露点に近づくと、空気中の水蒸気が水滴になります。</p>
           </div>
@@ -714,6 +716,8 @@
     const coolingInput = document.querySelector("#cooling");
     const maxTemperature = 35;
     const maxVaporAmount = 40;
+    let initialAirState = null;
+    let isSettingAirConditions = false;
 
     function saturationAmount(tempC) {
       const vaporPressure = 6.112 * Math.exp((17.67 * tempC) / (243.5 + tempC));
@@ -808,7 +812,7 @@
       );
     }
 
-    function drawChart(tempC, vaporAmount, cooledTemp, cooledVapor, capacity) {
+    function drawChart(tempC, vaporAmount, cooledTemp, cooledVapor, capacity, cooling, initialState) {
       const chart = document.querySelector("#chart");
       chart.replaceChildren();
       const left = 76;
@@ -836,6 +840,43 @@
         { topAmount: vaporAmount, bottomAmount: cooledVapor, className: "condensed-bar" },
         { topAmount: capacity, bottomAmount: vaporAmount, className: "capacity-bar" }
       ];
+      if (cooling > 0 && !isSettingAirConditions) {
+        const initialBarX = x(initialState.tempC) - barWidth / 2;
+        const afterimage = svgElement("g", {
+          "aria-hidden": "true",
+          opacity: "0.16",
+          class: "chart-afterimage"
+        });
+        afterimage.append(
+          svgElement("rect", {
+            x: initialBarX,
+            y: y(initialState.vaporAmount),
+            width: barWidth,
+            height: bottom - y(initialState.vaporAmount),
+            rx: 2,
+            class: "vapor-bar"
+          }),
+          svgElement("rect", {
+            x: initialBarX,
+            y: y(initialState.capacity),
+            width: barWidth,
+            height: y(initialState.vaporAmount) - y(initialState.capacity),
+            rx: 2,
+            class: "capacity-bar"
+          }),
+          svgElement("rect", {
+            x: initialBarX,
+            y: y(initialState.capacity),
+            width: barWidth,
+            height: bottom - y(initialState.capacity),
+            rx: 3,
+            fill: "none",
+            stroke: "#8eb6a6",
+            "stroke-width": 1.5
+          })
+        );
+        chart.append(afterimage);
+      }
       for (const segment of segments) {
         if (segment.topAmount <= segment.bottomAmount) continue;
         column.append(svgElement("rect", {
@@ -912,8 +953,14 @@
       const tempC = Number(temperatureInput.value);
       const targetTemp = Math.round((Math.max(left, Math.min(right, chartX)) - left) / (right - left) * maxTemperature);
       coolingInput.value = String(Math.max(0, Math.min(tempC, tempC - targetTemp)));
+      setSettingAirConditions(false);
       update();
       return true;
+    }
+
+    function setSettingAirConditions(isSetting) {
+      isSettingAirConditions = isSetting;
+      document.querySelector("#chart").classList.toggle("is-setting-air-conditions", isSetting);
     }
 
     function update() {
@@ -931,6 +978,9 @@
       const condensed = Math.max(0, vaporAmount - cooledCapacity);
       const cooledVapor = vaporAmount - condensed;
       const pointDew = dewPoint(tempC, relativeHumidity);
+      if (cooling > 0 && initialAirState === null) {
+        initialAirState = { tempC, vaporAmount, capacity };
+      }
 
       document.querySelector("#temperature-value").innerHTML = `${tempC}<small>°C</small>`;
       document.querySelector("#humidity-value").innerHTML = `${relativeHumidity}<small>%</small>`;
@@ -939,7 +989,9 @@
       document.querySelector("#humidity-result").textContent = String(relativeHumidity);
       document.querySelector("#dew-point").textContent = pointDew === null ? "—" : `${pointDew.toFixed(1)}`;
       document.querySelector("#control-dew-point").textContent = pointDew === null ? "—" : `${pointDew.toFixed(1)}°C`;
-      document.querySelector("#cooling-value").textContent = cooling === 0 ? "0°C" : `−${cooling}°C`;
+      document.querySelector("#cooling-value").textContent = cooling === 0
+        ? "設定温度より 0°C"
+        : `設定温度より −${cooling}°C`;
 
       const status = document.querySelector("#status");
       const lessonTitle = document.querySelector("#lesson-title");
@@ -982,17 +1034,22 @@
         `冷却後の空気のグラフ。初期状態は${tempC}°C、湿度${relativeHumidity}%、水蒸気量${vaporAmount.toFixed(1)} g/m³。${cooledTemp}°Cまで冷やすと水蒸気は${cooledVapor.toFixed(1)} g/m³残り、${condensed.toFixed(1)} g/m³が水滴になります。`
       );
       drawConditionChart(tempC, vaporAmount, capacity);
-      drawChart(tempC, vaporAmount, cooledTemp, cooledVapor, capacity);
+      drawChart(tempC, vaporAmount, cooledTemp, cooledVapor, capacity, cooling, initialAirState);
     }
 
     function resetCooling() {
+      setSettingAirConditions(true);
+      initialAirState = null;
       coolingInput.value = "0";
       update();
     }
 
     temperatureInput.addEventListener("input", resetCooling);
     humidityInput.addEventListener("input", resetCooling);
-    coolingInput.addEventListener("input", update);
+    coolingInput.addEventListener("input", () => {
+      setSettingAirConditions(false);
+      update();
+    });
     document.querySelectorAll(".view-button").forEach((button) => {
       button.addEventListener("click", () => {
         const selectedView = button.dataset.view;
@@ -1060,6 +1117,8 @@
         temperatureInput.value = button.dataset.temp;
         humidityInput.value = button.dataset.rh;
         coolingInput.value = "0";
+        setSettingAirConditions(true);
+        initialAirState = null;
         update();
       });
     });
