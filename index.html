@@ -812,6 +812,10 @@
       );
     }
 
+    function formatCoolingLabel(cooling) {
+      return cooling === 0 ? "設定温度より 0°C" : `設定温度より −${cooling}°C`;
+    }
+
     function drawChart(tempC, vaporAmount, cooledTemp, cooledVapor, capacity, cooling, initialState) {
       const chart = document.querySelector("#chart");
       chart.replaceChildren();
@@ -917,7 +921,7 @@
           y: capacityY - 12,
           "text-anchor": cooledTemp > maxTemperature * 0.85 ? "end" : "start",
           class: "cooled-bar-label"
-        }, `冷却後 ${cooledTemp}°C`),
+        }, formatCoolingLabel(cooling)),
         svgElement("text", {
           x: x(cooledTemp) + (cooledTemp > maxTemperature * 0.85 ? -8 : 8),
           y: cooledVaporY + (cooledVapor < 4 ? -10 : 18),
@@ -989,9 +993,7 @@
       document.querySelector("#humidity-result").textContent = String(relativeHumidity);
       document.querySelector("#dew-point").textContent = pointDew === null ? "—" : `${pointDew.toFixed(1)}`;
       document.querySelector("#control-dew-point").textContent = pointDew === null ? "—" : `${pointDew.toFixed(1)}°C`;
-      document.querySelector("#cooling-value").textContent = cooling === 0
-        ? "設定温度より 0°C"
-        : `設定温度より −${cooling}°C`;
+      document.querySelector("#cooling-value").textContent = formatCoolingLabel(cooling);
 
       const status = document.querySelector("#status");
       const lessonTitle = document.querySelector("#lesson-title");
